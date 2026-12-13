@@ -31,3 +31,8 @@ def health():
 from app.routers import auth  # noqa: E402
 
 app.include_router(auth.router)
+
+from app.routers import items, lists  # noqa: E402
+
+app.include_router(lists.router)
+app.include_router(items.router)
