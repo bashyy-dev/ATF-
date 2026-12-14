@@ -32,6 +32,7 @@ def summary(todo_list: TodoList) -> dict:
         "id": todo_list.id,
         "name": todo_list.name,
         "open_count": sum(1 for item in todo_list.items if not item.done),
+        "done_count": sum(1 for item in todo_list.items if item.done),
     }
 
 

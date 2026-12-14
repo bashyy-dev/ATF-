@@ -41,6 +41,7 @@ class ListOut(BaseModel):
     id: int
     name: str
     open_count: int
+    done_count: int
 
 
 class ListDetail(ListOut):

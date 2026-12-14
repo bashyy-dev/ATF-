@@ -210,3 +210,11 @@
 
 .logout { width: 44px; padding: 0; }
 .logout span { display: none; }
+
+.dash-input { min-height: 48px; }
+@media (max-width: 480px) {
+  .create-form .dash-input { flex: none; width: 100%; }
+}
+
+.logout { width: 44px; padding: 0; }
+.logout span { display: none; }
