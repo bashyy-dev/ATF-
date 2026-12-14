@@ -36,3 +36,22 @@ from app.routers import items, lists  # noqa: E402
 
 app.include_router(lists.router)
 app.include_router(items.router)
+
+from pathlib import Path  # noqa: E402
+from fastapi import HTTPException  # noqa: E402
+from fastapi.responses import FileResponse  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
+
+DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+
+if DIST.exists():
+    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_frontend(full_path: str):
+        if full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not found")
+        file = (DIST / full_path).resolve()
+        if file.is_file() and DIST in file.parents:
+            return FileResponse(file)
+        return FileResponse(DIST / "index.html")
