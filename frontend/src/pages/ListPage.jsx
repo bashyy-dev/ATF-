@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api'
 import ItemRow from '../components/ItemRow'
+import { ArrowLeftIcon, PlusIcon } from '../components/icons'
+import '../styles/dashboard.css'
+import '../styles/tasks.css'
 
 export default function ListPage() {
   const { id } = useParams()
@@ -9,7 +12,8 @@ export default function ListPage() {
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [newText, setNewText] = useState('')
-  const [error, setError] = useState('')
+  const [addError, setAddError] = useState('')
+  const [adding, setAdding] = useState(false)
 
   useEffect(() => {
     api.getList(id)
@@ -22,16 +26,19 @@ export default function ListPage() {
 
   if (notFound) {
     return (
-      <main className="card">
-        <p>List not found.</p>
-        <Link to="/">Back to my lists</Link>
+      <main className="task-page">
+        <div className="empty">
+          <strong>List not found</strong>
+          <Link to="/" className="back-link">
+            <ArrowLeftIcon /> My lists
+          </Link>
+        </div>
       </main>
     )
   }
 
-  const setItems = (items) => setList({ ...list, items })
-  const replaceItem = (updated) =>
-    setItems(list.items.map((i) => (i.id === updated.id ? updated : i)))
+  const updateItems = (change) =>
+    setList((prev) => ({ ...prev, items: change(prev.items) }))
 
   const openItems = list.items.filter((i) => !i.done)
   const doneItems = list.items.filter((i) => i.done)
@@ -39,78 +46,90 @@ export default function ListPage() {
 
   async function handleAdd(e) {
     e.preventDefault()
-    setError('')
+    if (adding) return
+    setAddError('')
+    if (!newText.trim()) {
+      setAddError('Task name is required')
+      return
+    }
+    setAdding(true)
     try {
       const item = await api.addItem(list.id, newText)
-      setItems([...list.items, item])
+      updateItems((items) => [...items, item])
       setNewText('')
     } catch (err) {
-      setError(err.message)
+      setAddError(err.message)
+    } finally {
+      setAdding(false)
     }
   }
 
   async function handleToggle(item) {
-    setError('')
-    try {
-      replaceItem(await api.updateItem(item.id, { done: !item.done }))
-    } catch (err) {
-      setError(err.message)
-    }
+    const updated = await api.updateItem(item.id, { done: !item.done })
+    updateItems((items) => items.map((i) => (i.id === updated.id ? updated : i)))
   }
 
-  async function handleSave(itemId, text) {
-    setError('')
-    try {
-      replaceItem(await api.updateItem(itemId, { text }))
-      return true
-    } catch (err) {
-      setError(err.message)
-      return false
-    }
+  async function handleRename(itemId, text) {
+    const updated = await api.updateItem(itemId, { text })
+    updateItems((items) => items.map((i) => (i.id === updated.id ? updated : i)))
   }
 
-  async function handleDelete(item) {
-    setError('')
-    try {
-      await api.deleteItem(item.id)
-      setItems(list.items.filter((i) => i.id !== item.id))
-    } catch (err) {
-      setError(err.message)
-    }
+  async function handleDelete(itemId) {
+    await api.deleteItem(itemId)
+    updateItems((items) => items.filter((i) => i.id !== itemId))
   }
 
   return (
-    <main className="card">
-      <Link to="/" className="back">&larr; My lists</Link>
-      <header className="top">
-        <div>
-          <h1>{list.name}</h1>
-          <p className="muted">{openItems.length} open</p>
-        </div>
+    <main className="task-page">
+      <Link to="/" className="back-link">
+        <ArrowLeftIcon /> My lists
+      </Link>
+
+      <header className="task-head">
+        <h1>{list.name}</h1>
+        <p>Manage your tasks.</p>
       </header>
 
-      <form className="inline-form" onSubmit={handleAdd}>
+      <div className="stat-cards">
+        <div className="stat-card open">
+          <span className="stat-num">{openItems.length}</span>
+          <span className="stat-label">Open tasks</span>
+        </div>
+        <div className="stat-card done">
+          <span className="stat-num">{doneItems.length}</span>
+          <span className="stat-label">Completed tasks</span>
+        </div>
+      </div>
+
+      <form className="create-form" onSubmit={handleAdd} noValidate>
         <input
+          className="dash-input"
           value={newText}
           onChange={(e) => setNewText(e.target.value)}
-          placeholder="Add an item"
-          aria-label="New item"
+          placeholder="Add a new task..."
+          aria-label="New task"
+          maxLength={500}
         />
-        <button type="submit">Add</button>
+        <button type="submit" className="dash-btn primary" disabled={adding}>
+          <PlusIcon /> {adding ? 'Adding...' : 'Add task'}
+        </button>
       </form>
 
-      {error && <p className="error" role="alert">{error}</p>}
+      {addError && <p className="dash-alert" role="alert">{addError}</p>}
 
       {sorted.length === 0 ? (
-        <p className="muted">No items yet. Add your first one above.</p>
+        <div className="empty">
+          <strong>No tasks yet</strong>
+          Add your first task above.
+        </div>
       ) : (
-        <ul className="rows">
+        <ul className="task-list">
           {sorted.map((item) => (
             <ItemRow
               key={item.id}
               item={item}
               onToggle={handleToggle}
-              onSave={handleSave}
+              onRename={handleRename}
               onDelete={handleDelete}
             />
           ))}
