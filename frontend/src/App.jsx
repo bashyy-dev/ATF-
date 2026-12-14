@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import AuthPage from './pages/AuthPage'
 import Dashboard from './pages/Dashboard'
+import ListPage from './pages/ListPage'
 
 function Protected({ children }) {
   const { user, loading } = useAuth()
@@ -21,6 +22,7 @@ export default function App() {
       <Route path="/login" element={<GuestOnly><AuthPage mode="login" /></GuestOnly>} />
       <Route path="/register" element={<GuestOnly><AuthPage mode="register" /></GuestOnly>} />
       <Route path="/" element={<Protected><Dashboard /></Protected>} />
+      <Route path="/lists/:id" element={<Protected><ListPage /></Protected>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
