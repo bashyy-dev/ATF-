@@ -21,7 +21,7 @@ async function request(method, path, body) {
 }
 
 export const api = {
-  register: (email, password) => request('POST', '/auth/register', { email, password }),
+  register: (name, email, password) => request('POST', '/auth/register', { name, email, password }),
   login: (email, password) => request('POST', '/auth/login', { email, password }),
   logout: () => request('POST', '/auth/logout'),
   me: () => request('GET', '/auth/me'),

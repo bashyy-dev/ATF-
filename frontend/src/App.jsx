@@ -19,8 +19,8 @@ function GuestOnly({ children }) {
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<GuestOnly><AuthPage mode="login" /></GuestOnly>} />
-      <Route path="/register" element={<GuestOnly><AuthPage mode="register" /></GuestOnly>} />
+      <Route path="/login" element={<GuestOnly><AuthPage key="login" mode="login" /></GuestOnly>} />
+      <Route path="/register" element={<GuestOnly><AuthPage key="register" mode="register" /></GuestOnly>} />
       <Route path="/" element={<Protected><Dashboard /></Protected>} />
       <Route path="/lists/:id" element={<Protected><ListPage /></Protected>} />
       <Route path="*" element={<Navigate to="/" replace />} />

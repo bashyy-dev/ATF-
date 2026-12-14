@@ -5,6 +5,7 @@ import { useAuth } from '../AuthContext'
 export default function AuthPage({ mode }) {
   const isLogin = mode === 'login'
   const { login, register } = useAuth()
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -13,13 +14,17 @@ export default function AuthPage({ mode }) {
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
+    if (!isLogin && !name.trim()) {
+      setError('Name is required')
+      return
+    }
     if (!email.trim() || !password) {
       setError('Email and password are required')
       return
     }
     setBusy(true)
     try {
-      await (isLogin ? login : register)(email, password)
+      await (isLogin ? login(email, password) : register(name, email, password))
     } catch (err) {
       setError(err.message)
     } finally {
@@ -31,6 +36,16 @@ export default function AuthPage({ mode }) {
     <main className="card">
       <h1>{isLogin ? 'Log in' : 'Create account'}</h1>
       <form onSubmit={handleSubmit} noValidate>
+        {!isLogin && (
+          <label>
+            Name
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoComplete="name"
+            />
+          </label>
+        )}
         <label>
           Email
           <input

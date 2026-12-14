@@ -100,7 +100,7 @@ export default function Dashboard() {
       <header className="top">
         <div>
           <h1>My lists</h1>
-          <p className="muted">{user.email}</p>
+          <p className="muted">{user.name || user.email}</p>
         </div>
         <button className="ghost" onClick={logout}>Log out</button>
       </header>

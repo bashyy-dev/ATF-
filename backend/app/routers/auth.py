@@ -16,6 +16,11 @@ def register(data: Credentials, request: Request, db: Session = Depends(get_db))
     email = data.email.strip().lower()
     if not email or not data.password:
         raise HTTPException(status_code=400, detail="Email and password are required")
+    name = data.name.strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="Name is required")
+    if len(name) > 100:
+        raise HTTPException(status_code=400, detail="Name is too long (max 100)")
     if "@" not in email or "." not in email:
         raise HTTPException(status_code=400, detail="Enter a valid email address")
     if len(data.password) < 8:
@@ -25,7 +30,7 @@ def register(data: Credentials, request: Request, db: Session = Depends(get_db))
     if existing:
         raise HTTPException(status_code=409, detail="An account with this email already exists")
 
-    user = User(email=email, password_hash=hasher.hash(data.password))
+    user = User(name=name, email=email, password_hash=hasher.hash(data.password))
     db.add(user)
     db.commit()
     db.refresh(user)

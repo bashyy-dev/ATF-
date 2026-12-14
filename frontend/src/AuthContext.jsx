@@ -15,7 +15,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const login = async (email, password) => setUser(await api.login(email, password))
-  const register = async (email, password) => setUser(await api.register(email, password))
+  const register = async (name, email, password) => setUser(await api.register(name, email, password))
   const logout = async () => {
     await api.logout()
     setUser(null)
