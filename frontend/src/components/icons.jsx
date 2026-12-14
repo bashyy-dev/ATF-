@@ -57,3 +57,47 @@ export const CheckIcon = () => (
     <path d="m5 12 5 5 9-10" />
   </Svg>
 )
+
+export const PlusIcon = () => (
+  <Svg>
+    <path d="M12 5v14M5 12h14" />
+  </Svg>
+)
+
+export const MoreIcon = () => (
+  <Svg>
+    <circle cx="12" cy="5" r="1.7" fill="currentColor" />
+    <circle cx="12" cy="12" r="1.7" fill="currentColor" />
+    <circle cx="12" cy="19" r="1.7" fill="currentColor" />
+  </Svg>
+)
+
+export const PencilIcon = () => (
+  <Svg>
+    <path d="M12 20h9" />
+    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+  </Svg>
+)
+
+export const TrashIcon = () => (
+  <Svg>
+    <path d="M3 6h18" />
+    <path d="M8 6V4h8v2" />
+    <path d="m6 6 1 14h10l1-14" />
+  </Svg>
+)
+
+export const ArrowRightIcon = () => (
+  <Svg>
+    <path d="M5 12h14" />
+    <path d="m13 6 6 6-6 6" />
+  </Svg>
+)
+
+export const LogoutIcon = () => (
+  <Svg>
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+    <path d="m16 17 5-5-5-5" />
+    <path d="M21 12H9" />
+  </Svg>
+)

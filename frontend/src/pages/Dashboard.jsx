@@ -1,133 +1,113 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../AuthContext'
+import ListCard from '../components/ListCard'
+import { LogoutIcon, PlusIcon } from '../components/icons'
+import '../styles/dashboard.css'
 
-function ListRow({ list, onRename, onDelete }) {
-  const [editing, setEditing] = useState(false)
-  const [name, setName] = useState(list.name)
-
-  async function save(e) {
-    e.preventDefault()
-    const ok = await onRename(list.id, name)
-    if (ok) setEditing(false)
-  }
-
-  if (editing) {
-    return (
-      <li className="row">
-        <form className="inline-form" onSubmit={save}>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            aria-label="List name"
-            autoFocus
-          />
-          <button type="submit">Save</button>
-          <button type="button" className="ghost" onClick={() => { setName(list.name); setEditing(false) }}>
-            Cancel
-          </button>
-        </form>
-      </li>
-    )
-  }
-
-  return (
-    <li className="row">
-      <Link to={'/lists/' + list.id} className="row-main">
-        <span className="row-title">{list.name}</span>
-        <span className="badge">{list.open_count} open</span>
-      </Link>
-      <div className="row-actions">
-        <button className="ghost" onClick={() => setEditing(true)}>Rename</button>
-        <button className="danger" onClick={() => onDelete(list)}>Delete</button>
-      </div>
-    </li>
-  )
+function firstName(user) {
+  const name = (user.name || '').trim()
+  if (name) return name.split(/\s+/)[0]
+  return user.email.split('@')[0]
 }
 
 export default function Dashboard() {
   const { user, logout } = useAuth()
   const [lists, setLists] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
   const [newName, setNewName] = useState('')
-  const [error, setError] = useState('')
+  const [createError, setCreateError] = useState('')
+  const [creating, setCreating] = useState(false)
 
   useEffect(() => {
     api.getLists()
       .then(setLists)
-      .catch((err) => setError(err.message))
+      .catch((err) => setLoadError(err.message))
       .finally(() => setLoading(false))
   }, [])
 
   async function handleCreate(e) {
     e.preventDefault()
-    setError('')
+    if (creating) return
+    setCreateError('')
+    setCreating(true)
     try {
       const created = await api.createList(newName)
-      setLists([...lists, created])
+      setLists((prev) => [...prev, created])
       setNewName('')
     } catch (err) {
-      setError(err.message)
+      setCreateError(err.message)
+    } finally {
+      setCreating(false)
     }
   }
 
   async function handleRename(id, name) {
-    setError('')
-    try {
-      const updated = await api.renameList(id, name)
-      setLists(lists.map((l) => (l.id === id ? updated : l)))
-      return true
-    } catch (err) {
-      setError(err.message)
-      return false
-    }
+    const updated = await api.renameList(id, name)
+    setLists((prev) => prev.map((l) => (l.id === id ? updated : l)))
   }
 
-  async function handleDelete(list) {
-    if (!window.confirm('Delete "' + list.name + '" and all its items?')) return
-    setError('')
-    try {
-      await api.deleteList(list.id)
-      setLists(lists.filter((l) => l.id !== list.id))
-    } catch (err) {
-      setError(err.message)
-    }
+  async function handleDelete(id) {
+    await api.deleteList(id)
+    setLists((prev) => prev.filter((l) => l.id !== id))
   }
+
+  const initial = firstName(user).charAt(0).toUpperCase()
 
   return (
-    <main className="card">
-      <header className="top">
-        <div>
-          <h1>My lists</h1>
-          <p className="muted">{user.name || user.email}</p>
+    <main className="dash">
+      <header className="welcome">
+        <div className="avatar" aria-hidden="true">{initial}</div>
+        <div className="welcome-text">
+          <h1>Welcome, {firstName(user)}!</h1>
+          <p>Stay organised. Get things done.</p>
         </div>
-        <button className="ghost" onClick={logout}>Log out</button>
+        <button type="button" className="dash-btn soft small logout" onClick={logout} aria-label="Log out">
+          <LogoutIcon /> <span>Log out</span>
+        </button>
       </header>
 
-      <form className="inline-form" onSubmit={handleCreate}>
-        <input
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-          placeholder="New list name"
-          aria-label="New list name"
-        />
-        <button type="submit">Add</button>
-      </form>
+      <section className="lists-section" aria-labelledby="lists-title">
+        <div className="section-head">
+          <h2 id="lists-title">My lists</h2>
+          {!loading && !loadError && (
+            <span className="count">{lists.length} {lists.length === 1 ? 'list' : 'lists'}</span>
+          )}
+        </div>
 
-      {error && <p className="error" role="alert">{error}</p>}
+        <form className="create-form" onSubmit={handleCreate} noValidate>
+          <input
+            className="dash-input"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="Give your list a name..."
+            aria-label="New list name"
+            maxLength={100}
+          />
+          <button type="submit" className="dash-btn primary" disabled={creating}>
+            <PlusIcon /> {creating ? 'Adding...' : 'Add list'}
+          </button>
+        </form>
 
-      {loading ? (
-        <p className="muted">Loading...</p>
-      ) : lists.length === 0 ? (
-        <p className="muted">No lists yet. Create your first one above.</p>
-      ) : (
-        <ul className="rows">
-          {lists.map((list) => (
-            <ListRow key={list.id} list={list} onRename={handleRename} onDelete={handleDelete} />
-          ))}
-        </ul>
-      )}
+        {createError && <p className="dash-alert" role="alert">{createError}</p>}
+        {loadError && <p className="dash-alert" role="alert">{loadError}</p>}
+
+        {loading ? (
+          <p className="muted-text">Loading your lists...</p>
+        ) : lists.length === 0 && !loadError ? (
+          <div className="empty">
+            <strong>No lists yet</strong>
+            Create your first list above to get started.
+          </div>
+        ) : (
+          <ul className="list-grid">
+            {lists.map((list) => (
+              <ListCard key={list.id} list={list} onRename={handleRename} onDelete={handleDelete} />
+            ))}
+          </ul>
+        )}
+      </section>
     </main>
   )
 }
