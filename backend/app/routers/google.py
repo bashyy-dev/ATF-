@@ -26,23 +26,31 @@ def configured() -> bool:
 @router.get("/login")
 async def google_login(request: Request):
     if not configured():
-        return RedirectResponse("/login?error=google_unavailable")
+        return RedirectResponse(
+    "https://nokubi-todo-frontend.onrender.com/login?error=google_unavailable"
+)
     return await oauth.google.authorize_redirect(request, GOOGLE_REDIRECT_URI)
 
 
 @router.get("/callback")
 async def google_callback(request: Request, db: Session = Depends(get_db)):
     if not configured():
-        return RedirectResponse("/login?error=google_unavailable")
+        return RedirectResponse(
+    "https://nokubi-todo-frontend.onrender.com/login?error=google_unavailable"
+)
     try:
         token = await oauth.google.authorize_access_token(request)
     except Exception:
-        return RedirectResponse("/login?error=google_failed")
+        return RedirectResponse(
+    "https://nokubi-todo-frontend.onrender.com/login?error=google_failed"
+)
 
     info = token.get("userinfo") or {}
     email = (info.get("email") or "").strip().lower()
     if not email or not info.get("email_verified"):
-        return RedirectResponse("/login?error=google_failed")
+        return RedirectResponse(
+    "https://nokubi-todo-frontend.onrender.com/login?error=google_failed"
+)
 
     name = (info.get("name") or "").strip()[:100]
     user = db.scalar(select(User).where(User.email == email))
