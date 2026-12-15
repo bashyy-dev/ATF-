@@ -1,15 +1,19 @@
+
+const API_BASE_URL = 'https://nukubi-todo.onrender.com'
+
 async function request(method, path, body) {
   const options = {
     method,
     headers: {},
-    credentials: 'same-origin',
+    credentials: 'include',
   }
+
   if (body !== undefined) {
     options.headers['Content-Type'] = 'application/json'
     options.body = JSON.stringify(body)
   }
 
-  const response = await fetch(`/api${path}`, options)
+  const response = await fetch(`${API_BASE_URL}/api${path}`, options)
   const data = await response.json().catch(() => ({}))
 
   if (!response.ok) {
@@ -17,6 +21,7 @@ async function request(method, path, body) {
     error.status = response.status
     throw error
   }
+
   return data
 }
 
