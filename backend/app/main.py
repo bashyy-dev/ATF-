@@ -1,5 +1,4 @@
 from contextlib import asynccontextmanager
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI
 
 from starlette.middleware.sessions import SessionMiddleware
@@ -15,23 +14,11 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Todo API", lifespan=lifespan)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "https://nokubi-todo-frontend.onrender.com"
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 app.add_middleware(
     SessionMiddleware,
     secret_key=SECRET_KEY,
     max_age=60 * 60 * 24 * 14,
-    same_site="none" if IS_PRODUCTION else "lax",
-    https_only=IS_PRODUCTION,
+    same_site="lax",
 )
 
 
