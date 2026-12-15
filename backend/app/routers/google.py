@@ -27,7 +27,7 @@ def configured() -> bool:
 async def google_login(request: Request):
     if not configured():
         return RedirectResponse(
-    "https://nokubi-todo-frontend.onrender.com/login?error=google_unavailable"
+    "/login?error=google_unavailable"
 )
     return await oauth.google.authorize_redirect(request, GOOGLE_REDIRECT_URI)
 
@@ -36,20 +36,20 @@ async def google_login(request: Request):
 async def google_callback(request: Request, db: Session = Depends(get_db)):
     if not configured():
         return RedirectResponse(
-    "https://nokubi-todo-frontend.onrender.com/login?error=google_unavailable"
+    "/login?error=google_unavailable"
 )
     try:
         token = await oauth.google.authorize_access_token(request)
     except Exception:
         return RedirectResponse(
-    "https://nokubi-todo-frontend.onrender.com/login?error=google_failed"
+    "/login?error=google_failed"
 )
 
     info = token.get("userinfo") or {}
     email = (info.get("email") or "").strip().lower()
     if not email or not info.get("email_verified"):
         return RedirectResponse(
-    "https://nokubi-todo-frontend.onrender.com/login?error=google_failed"
+    "/login?error=google_failed"
 )
 
     name = (info.get("name") or "").strip()[:100]
@@ -64,4 +64,4 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
         db.commit()
 
     request.session["user_id"] = user.id
-    return RedirectResponse("https://nokubi-todo-frontend.onrender.com/")
+    return RedirectResponse("/")
