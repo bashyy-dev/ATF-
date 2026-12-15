@@ -1,6 +1,8 @@
-from contextlib import asynccontextmanager
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI
+
 from starlette.middleware.sessions import SessionMiddleware
+
 from app.config import SECRET_KEY, IS_PRODUCTION
 from app.database import Base, engine
 from app import models  # noqa: F401  (registers the tables)
@@ -13,6 +15,15 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Todo API", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://nokubi-todo-frontend.onrender.com"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.add_middleware(
     SessionMiddleware,
