@@ -160,7 +160,7 @@ export default function AuthPage({ mode }) {
 
         <div className="divider"><span>or</span></div>
 
-        <a className="google-btn" href="/api/auth/google/login">
+        <a className="google-btn" href={`${API_BASE_URL}/api/auth/google/login`}>
           <GoogleIcon />
           Continue with Google
         </a>
