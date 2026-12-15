@@ -56,4 +56,4 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
         db.commit()
 
     request.session["user_id"] = user.id
-    return RedirectResponse("/")
+    return RedirectResponse("https://nokubi-todo-frontend.onrender.com/")
