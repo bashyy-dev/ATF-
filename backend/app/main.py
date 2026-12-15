@@ -13,6 +13,7 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     yield
 
+app = FastAPI(title="Todo API", lifespan=lifespan)
 
 app.add_middleware(
     SessionMiddleware,
