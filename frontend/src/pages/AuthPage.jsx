@@ -83,12 +83,6 @@ export default function AuthPage({ mode }) {
           {isLogin ? 'Log in to manage your tasks.' : 'Sign up to start organising your tasks.'}
         </p>
 
-        <a className="google-btn" href="/api/auth/google/login">
-          <GoogleIcon />
-          Continue with Google
-        </a>
-        <div className="divider"><span>or</span></div>
-
         <form onSubmit={handleSubmit} noValidate>
           {formError && <p className="alert" role="alert">{formError}</p>}
 
@@ -162,6 +156,13 @@ export default function AuthPage({ mode }) {
               : isLogin ? 'Log in' : 'Create account'}
           </button>
         </form>
+
+        <div className="divider"><span>or</span></div>
+
+        <a className="google-btn" href="/api/auth/google/login">
+          <GoogleIcon />
+          Continue with Google
+        </a>
 
         <p className="auth-switch">
           {isLogin ? (
