@@ -1,11 +1,16 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import PasswordInput from '../components/PasswordInput'
-import { CheckIcon, MailIcon, UserIcon } from '../components/icons'
+import { CheckIcon, GoogleIcon, MailIcon, UserIcon } from '../components/icons'
 import '../styles/auth.css'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+const GOOGLE_ERRORS = {
+  google_failed: 'Google sign-in failed. Please try again.',
+  google_unavailable: 'Google sign-in isn’t available right now.',
+}
 
 function Field({ id, label, error, hint, children }) {
   return (
@@ -29,7 +34,8 @@ export default function AuthPage({ mode }) {
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [errors, setErrors] = useState({})
-  const [formError, setFormError] = useState('')
+  const [params] = useSearchParams()
+  const [formError, setFormError] = useState(GOOGLE_ERRORS[params.get('error')] || '')
   const [busy, setBusy] = useState(false)
 
   function validate() {
@@ -76,6 +82,12 @@ export default function AuthPage({ mode }) {
         <p className="auth-sub">
           {isLogin ? 'Log in to manage your tasks.' : 'Sign up to start organising your tasks.'}
         </p>
+
+        <a className="google-btn" href="/api/auth/google/login">
+          <GoogleIcon />
+          Continue with Google
+        </a>
+        <div className="divider"><span>or</span></div>
 
         <form onSubmit={handleSubmit} noValidate>
           {formError && <p className="alert" role="alert">{formError}</p>}

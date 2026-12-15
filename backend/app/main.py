@@ -37,6 +37,10 @@ from app.routers import items, lists  # noqa: E402
 app.include_router(lists.router)
 app.include_router(items.router)
 
+from app.routers import google  # noqa: E402
+
+app.include_router(google.router)
+
 from pathlib import Path  # noqa: E402
 from fastapi import HTTPException  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402

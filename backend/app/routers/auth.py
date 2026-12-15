@@ -46,7 +46,7 @@ def login(data: Credentials, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail="Email and password are required")
 
     user = db.scalar(select(User).where(User.email == email))
-    if user is None or not hasher.verify(data.password, user.password_hash):
+    if user is None or not user.password_hash or not hasher.verify(data.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Incorrect email or password")
 
     request.session["user_id"] = user.id
