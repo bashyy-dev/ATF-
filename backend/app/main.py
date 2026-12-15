@@ -30,7 +30,7 @@ app.add_middleware(
     SessionMiddleware,
     secret_key=SECRET_KEY,
     max_age=60 * 60 * 24 * 14,
-    same_site="lax",
+    same_site="none" if IS_PRODUCTION else "lax",
     https_only=IS_PRODUCTION,
 )
 
