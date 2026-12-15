@@ -1,5 +1,4 @@
-
-export const API_BASE_URL = 'https://nukubi-todo.onrender.com'
+export const API_BASE_URL = ''
 
 async function request(method, path, body) {
   const options = {
